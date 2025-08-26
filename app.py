@@ -2,7 +2,6 @@ import gradio as gr
 import fal_client
 import os
 from huggingface_hub import HfApi, whoami
-from gradio.processing_utils import file_to_temp_file
 
 try:
     FAL_KEY = os.getenv("FAL_KEY")
@@ -26,7 +25,6 @@ def generate_image(prompt, image=None):
 
     if image:
         # Image-to-Image
-        temp_file_path = file_to_temp_file(image, dir=".")
         result = fal_client.run(
             "fal-ai/nano-banana/edit",
             arguments={
@@ -56,12 +54,11 @@ def multi_image_edit(prompt, images):
 
     output_images = []
     for image in images:
-        temp_file_path = file_to_temp_file(image, dir=".")
         result = fal_client.run(
             "fal-ai/nano-banana/edit",
             arguments={
                 "prompt": prompt,
-                "image_url": temp_file_path,
+                "image_url": fal_client.upload_file(temp_file_path),
             },
         )
         output_images.append(result["images"][0]["url"])
