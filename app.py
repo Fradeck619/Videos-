@@ -96,7 +96,7 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
             with gr.Column(scale=1):
                 output_gallery = gr.Gallery(label="Output")
                 selected_output_image_state = gr.State()
-                use_image_button = gr.Button("♻️ Use Selected Image for Next Edit")
+                use_image_button = gr.Button("♻️ Use Generated Image for Next Edit")
 
     # --- Event Handlers ---
 
