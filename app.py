@@ -75,14 +75,9 @@ with gr.Blocks(theme=gr.themes.Citrus()) as demo:
     main_interface = gr.Column(visible=False)
 
     with main_interface:
-        gr.Markdown("## Welcome, PRO User!")
+        gr.Markdown("## Thanks for being a PRO User! 🤗")
         with gr.Row():
-            # LEFT COLUMN: Inputs
             with gr.Column(scale=1):
-                prompt_input = gr.Textbox(
-                    label="Prompt",
-                    placeholder="A delicious looking pizza"
-                )
                 active_tab_state = gr.State(value="single")
                 with gr.Tabs() as tabs:
                     with gr.TabItem("Single Image", id="single") as single_tab:
@@ -94,6 +89,11 @@ with gr.Blocks(theme=gr.themes.Citrus()) as demo:
                         gallery_input = gr.Gallery(
                             label="Input Images (drop all images here)", file_types=["image"]
                         )
+                prompt_input = gr.Textbox(
+                    label="Prompt",
+                    info="Tell the model what you want it to do",
+                    placeholder="A delicious looking pizza"
+                )
                 generate_button = gr.Button("Generate", variant="primary")
 
             # RIGHT COLUMN: Outputs
