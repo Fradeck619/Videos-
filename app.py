@@ -4,7 +4,7 @@ import os
 from typing import Optional, List
 from huggingface_hub import whoami
 
-
+FAL_KEY = os.getenv("FAL_KEY", "")
 fal_client.api_key = FAL_KEY
 
 def verify_pro_status(token: Optional[gr.OAuthToken]) -> bool:
