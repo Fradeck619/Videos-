@@ -62,7 +62,7 @@ def run_multi_image_logic(prompt: str, images: List[str]) -> List[str]:
     return output_images
 
 # --- Gradio App UI ---
-with gr.Blocks(theme=gr.themes.Soft()) as demo:
+with gr.Blocks(theme=gr.themes.Monochrome()) as demo:
     gr.Markdown("# Nano Banana for PROs")
     gr.Markdown("Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. [Subscribe to PRO](https://huggingface.co/pro)")
 
