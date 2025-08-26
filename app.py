@@ -62,7 +62,6 @@ with gr.Blocks(theme=gr.themes.Citrus()) as demo:
     main_interface = gr.Column(visible=False)
 
     with main_interface:
-        gr.Markdown("## Thanks for being a PRO! 🤗")
         with gr.Row():
             with gr.Column(scale=1):
                 active_tab_state = gr.State(value="single")
@@ -86,7 +85,8 @@ with gr.Blocks(theme=gr.themes.Citrus()) as demo:
             with gr.Column(scale=1):
                 output_image = gr.Image(label="Output", interactive=False)
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit")
-
+        gr.Markdown("## Thanks for being a PRO! 🤗")
+    
     login_button = gr.LoginButton()
     
     # --- Event Handlers ---
