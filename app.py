@@ -13,8 +13,9 @@ GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 if not GOOGLE_API_KEY:
     raise ValueError("GOOGLE_API_KEY environment variable not set.")
 
-genai.configure(api_key=GOOGLE_API_KEY) 
-client = genai.Client() 
+client = genai.Client(
+    api_key=os.environ.get("GEMINI_API_KEY"),
+)
 
 GEMINI_MODEL_NAME = 'gemini-2.5-flash-image-preview'
 
