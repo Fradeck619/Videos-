@@ -1,1 +1,2 @@
 fal_client
+google-genai
