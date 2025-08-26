@@ -55,8 +55,8 @@ def run_multi_image_logic(prompt: str, images: List[str]) -> str:
 
 # --- Gradio App UI ---
 with gr.Blocks(theme=gr.themes.Citrus()) as demo:
-    gr.HTML("<img src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros.png' style='display: block; margin: 0 auto; max-width: 600px' />")
-    gr.Markdown("<h2 style='text-align:center'>Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. <a href='https://huggingface.co/pro' target='_blank'>Subscribe to PRO</a></h2>")
+    gr.HTML("<img src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros.png' style='display: block; margin: 0 auto; max-width: 500px' />")
+    gr.HTML("<h3 style='text-align:center'>Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. <a href='https://huggingface.co/pro' target='_blank'>Subscribe to PRO</a></h3>")
 
     login_button = gr.LoginButton()
     pro_message = gr.Markdown(visible=False)
