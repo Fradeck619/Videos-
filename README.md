@@ -10,6 +10,7 @@ pinned: false
 license: mit
 hf_oauth: true
 short_description: Nano Banana for Hugging Face PRO users
+hf_oauth_expiration_minutes: 43200
 ---
 
 Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
