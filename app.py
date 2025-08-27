@@ -140,10 +140,10 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                         gallery_input = gr.Gallery(
                             label="Input Images (drop all images here)", file_types=["image"]
                         )
+                        
                 prompt_input = gr.Textbox(
                     label="Prompt",
-                    info="Tell the model what you want it to do",
-                    placeholder="A delicious looking pizza"
+                    placeholder="Turns this photo into a masterpiece"
                 )
                 generate_button = gr.Button("Generate", variant="primary")
 
