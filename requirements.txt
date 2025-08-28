@@ -1,2 +1,3 @@
 fal_client
 google-genai
+https://gradio-pypi-previews.s3.amazonaws.com/e126fc1b1203956f38e71573427780ebeeb03df5/gradio-5.44.0-py3-none-any.whl
