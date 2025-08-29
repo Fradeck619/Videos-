@@ -128,7 +128,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 generate_button = gr.Button("Generate", variant="primary")
 
             with gr.Column(scale=1):
-                output_image = gr.Image(label="Output", interactive=False, elem_id="output")
+                output_image = gr.Image(label="Output", interactive=False, elem_id="output", type="filepath")
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit")
         gr.Markdown("## Thank you for being a PRO! 🤗")
     
