@@ -94,7 +94,6 @@ css = '''
 #sub_title{margin-top: -35px !important}
 .tab-wrapper{margin-bottom: -33px !important}
 .tabitem{padding: 0px !important}
-#output{margin-top: 25px}
 .fillable{max-width: 980px !important}
 .dark .progress-text {color: white}
 .logo-dark{display: none}
