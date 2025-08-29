@@ -64,7 +64,8 @@ def unified_image_generator(
         if images:
             # If there are images, open them and add to contents
             for image_path in images:
-                contents.append(Image.open(image_path))
+                print(image_path)
+                contents.append(Image.open(image_path[0]))
         
         # Always add the prompt to the contents
         contents.append(prompt)
