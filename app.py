@@ -116,8 +116,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         with gr.Row():
             with gr.Column(scale=1):
                 image_input_gallery = gr.Gallery(
-                    label="Input Image(s)",
-                    info="Upload one or more images here. Leave empty for text-to-image",
+                    label="Upload one or more images here. Leave empty for text-to-image",
                     file_types=["image"],
                     height="auto"
                 )
