@@ -100,6 +100,7 @@ css = '''
 .logo-dark{display: none}
 .dark .logo-dark{display: block !important}
 .dark .logo-light{display: none}
+.grid-container img{object-fit: contain}
 .grid-container {display: grid;grid-template-columns: repeat(2, 1fr)}
 .grid-container:has(> .gallery-item:only-child) {grid-template-columns: 1fr}
 
