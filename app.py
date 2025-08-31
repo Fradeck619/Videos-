@@ -97,6 +97,7 @@ def unified_image_generator(
 
 def create_video_transition(
     input_image_gallery: List[str],
+    prompt_input: str,
     output_image: str,
     oauth_token: Optional[gr.OAuthToken] = None
 ) -> tuple:
@@ -118,7 +119,7 @@ def create_video_transition(
         result = video_client.predict(
             start_image_pil=handle_file(input_image_path),
             end_image_pil=handle_file(output_image),
-            prompt="Smooth transition between the two images",
+            prompt=prompt_input,
             api_name="/generate_video"
         )
         print(result)
@@ -206,7 +207,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         outputs=[video_group],
     ).then(
         fn=create_video_transition,
-        inputs=[image_input_gallery, output_image],
+        inputs=[image_input_gallery, prompt_input, output_image],
         outputs=[video_output],
     )
 
