@@ -173,7 +173,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 output_image = gr.Image(label="Output", interactive=False, elem_id="output", type="filepath")
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit")
                 create_video_button = gr.Button("Create a video between the two 🎥", variant="primary", visible=False)
-                video_output = gr.Video(label="Generated Video", visible=False)
+                video_output = gr.Video(label="Generated Video", visible=False, show_download_button=True)
                 
         gr.Markdown("## Thank you for being a PRO! 🤗")
     
