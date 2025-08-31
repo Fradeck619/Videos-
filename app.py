@@ -150,7 +150,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
     <img class="logo-light" src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros_light.png' style='margin: 0 auto; max-width: 500px' />
     ''')
             
-    gr.HTML("<h3 style='text-align:center'>Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. <a href='https://huggingface.co/pro?source=nana_banana' target='_blank'>Subscribe to PRO</a></h3>", elem_id="sub_title")
+    gr.HTML("<h3 style='text-align:center'>Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. <a href='http://huggingface.co/subscribe/pro?source=nana_banana' target='_blank'>Subscribe to PRO</a></h3>", elem_id="sub_title")
 
     pro_message = gr.Markdown(visible=False)
     main_interface = gr.Column(visible=False)
@@ -223,9 +223,9 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         else:
             message = (
                 "## ✨ Exclusive Access for PRO Users\n\n"
-                "Thank you for your interest! This feature is available exclusively for our Hugging Face **PRO** members.\n\n"
-                "To unlock this and many other benefits, please consider upgrading your account.\n\n"
-                "### [**Become a PRO Member Today!**](https://huggingface.co/pro)"
+                "Thank you for your interest! This app is available exclusively for our Hugging Face **PRO** members.\n\n"
+                "To unlock this and many other stuff, please consider upgrading your account.\n\n"
+                "### [**Become a PRO Today!**](http://huggingface.co/subscribe/pro?source=nana_banana)"
             )
             return gr.update(visible=False), gr.update(visible=True, value=message)
 
