@@ -224,7 +224,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
             message = (
                 "## ✨ Exclusive Access for PRO Users\n\n"
                 "Thank you for your interest! This app is available exclusively for our Hugging Face **PRO** members.\n\n"
-                "To unlock this and many other stuff, please consider upgrading your account.\n\n"
+                "To unlock this and many other cool stuff, please consider upgrading your account.\n\n"
                 "### [**Become a PRO Today!**](http://huggingface.co/subscribe/pro?source=nana_banana)"
             )
             return gr.update(visible=False), gr.update(visible=True, value=message)
