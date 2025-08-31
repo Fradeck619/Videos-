@@ -176,7 +176,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit")
                 create_video_button = gr.Button("Create a video between the two images 🎥", variant="primary", visible=False)
                 with gr.Group(visible=False) as video_group:
-                    video_output = gr.Video(label="Generated Video", show_download_button=True)
+                    video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
                     gr.Markdown("Generate more with [Wan 2.2 first-last-frame](https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame)", elem_id="wan_ad")
         gr.Markdown("## Thank you for being a PRO! 🤗")
     
