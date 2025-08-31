@@ -111,8 +111,6 @@ def create_video_transition(
         raise gr.Error("Both input and output images are required for video creation.")
     
     try:
-        yield gr.update(visible=True, value=None)
-        
         video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=oauth_token.token)
         
         input_image_path = input_image_gallery[0][0]
@@ -123,7 +121,7 @@ def create_video_transition(
             prompt="Smooth transition between the two images",
             api_name="/generate_video"
         )
-        
+        print(result)
         return result
         
     except Exception as e:
