@@ -123,7 +123,7 @@ def create_video_transition(
             api_name="/generate_video"
         )
         print(result)
-        return result["video"]
+        return result[0]["video"]
         
     except Exception as e:
         raise gr.Error(f"Video creation failed: {e}")
