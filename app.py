@@ -79,7 +79,7 @@ def unified_image_generator(
                 )
                 break
             except Exception as e:
-                if attempt == MAX_RETRIES:
+                if attempt == 3:
                     raise gr.Error(f"The Gemini API returned an error: {e}")
                 time.sleep(1)
         
