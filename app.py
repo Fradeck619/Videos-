@@ -71,7 +71,7 @@ def unified_image_generator(
         # Always add the prompt to the contents
         contents.append(prompt)
 
-        for attempt in range(1, 4):
+        for attempt in range(0, 2):
             try:
                 response = client.models.generate_content(
                     model=GEMINI_MODEL_NAME,
@@ -79,7 +79,7 @@ def unified_image_generator(
                 )
                 break
             except Exception as e:
-                if attempt == 3:
+                if attempt == 2:
                     raise gr.Error(f"The Gemini API returned an error: {e}")
                 time.sleep(1)
         
