@@ -71,7 +71,7 @@ def unified_image_generator(
         # Always add the prompt to the contents
         contents.append(prompt)
 
-        for attempt in range(1, 3 + 1):
+        for attempt in range(1, 4):
             try:
                 response = client.models.generate_content(
                     model=GEMINI_MODEL_NAME,
