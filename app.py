@@ -190,7 +190,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 output_image = gr.Image(label="Output", interactive=False, elem_id="output", type="filepath")
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit", variant="primary")
                 with gr.Row():
-                    create_video_button = gr.Button("Create a video between the two images 🎥", variant="secondary", visible=False)
+                    create_video_button = gr.Button("Create video between the two images 🎥", variant="secondary", visible=False)
                     extend_video_button = gr.Button("Extend existing video with new scene 🎞️", variant="secondary", visible=False)
                 with gr.Group(visible=False) as video_group:
                     video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
