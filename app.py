@@ -195,7 +195,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 with gr.Group(visible=False) as video_group:
                     video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
                     gr.Markdown("Generate more with [Wan 2.2 first-last-frame](https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame)", elem_id="wan_ad")
-        gr.Markdown("## Thank you for being a PRO! 🤗")
+        gr.Markdown("<h2 style='text-align: center'>Thank you for being a PRO! 🤗</h2>")
 
     login_button = gr.LoginButton()
 
