@@ -48,7 +48,6 @@ def _trim_first_frame_fast(video_path: str) -> str:
     Removes exactly the first frame of a video without re-encoding.
     This is the frame-accurate and fast method.
     """
-    gr.Info("Preparing video segment...")
     with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_output_file:
         output_path = tmp_output_file.name
     
@@ -72,7 +71,6 @@ def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
     """
     Combines two videos using the fast concat demuxer. Assumes video2 is already trimmed.
     """
-    gr.Info("Stitching videos...")
     with tempfile.NamedTemporaryFile(delete=False, mode='w', suffix=".txt") as tmp_list_file:
         tmp_list_file.write(f"file '{os.path.abspath(video1_path)}'\n")
         tmp_list_file.write(f"file '{os.path.abspath(video2_path)}'\n")
@@ -97,7 +95,6 @@ def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
 
 def _generate_video_segment(input_image_path: str, output_image_path: str, prompt: str, token: str) -> str:
     """Generates a single video segment using the external service."""
-    gr.Info("Generating new video segment...")
     video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=token)
     result = video_client.predict(
         start_image_pil=handle_file(input_image_path),
