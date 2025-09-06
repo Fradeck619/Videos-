@@ -1,24 +1,19 @@
 import gradio as gr
 from gradio_client import Client, handle_file
-from google import genai 
-from google.genai import types 
+from google import genai
 import os
 from typing import Optional, List
 from huggingface_hub import whoami
 from PIL import Image
 from io import BytesIO
 import tempfile
-import time
+import ffmpeg
 
 # --- Google Gemini API Configuration ---
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 if not GOOGLE_API_KEY:
     raise ValueError("GOOGLE_API_KEY environment variable not set.")
-
-client = genai.Client(
-    api_key=os.environ.get("GOOGLE_API_KEY"),
-)
-
+client = genai.Client(api_key=os.environ.get("GOOGLE_API_KEY"))
 GEMINI_MODEL_NAME = 'gemini-2.5-flash-image-preview'
 
 def verify_pro_status(token: Optional[gr.OAuthToken]) -> bool:
@@ -27,12 +22,7 @@ def verify_pro_status(token: Optional[gr.OAuthToken]) -> bool:
         return False
     try:
         user_info = whoami(token=token.token)
-        if user_info.get("isPro", False):
-            return True
-        orgs = user_info.get("orgs", [])
-        if any(org.get("isEnterprise", False) for org in orgs):
-            return True
-        return False
+        return user_info.get("isPro", False) or any(org.get("isEnterprise", False) for org in user_info.get("orgs", []))
     except Exception as e:
         print(f"Could not verify user's PRO/Enterprise status: {e}")
         return False
@@ -40,104 +30,133 @@ def verify_pro_status(token: Optional[gr.OAuthToken]) -> bool:
 def _extract_image_data_from_response(response) -> Optional[bytes]:
     """Helper to extract image data from the model's response."""
     if hasattr(response, 'candidates') and response.candidates:
-        for candidate in response.candidates:
-            if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts') and candidate.content.parts:
-                for part in candidate.content.parts:
-                    if hasattr(part, 'inline_data') and hasattr(part.inline_data, 'data'):
-                        return part.inline_data.data
+        for part in response.candidates[0].content.parts:
+            if hasattr(part, 'inline_data') and hasattr(part.inline_data, 'data'):
+                return part.inline_data.data
     return None
 
-def unified_image_generator(
-    prompt: str, 
-    images: Optional[List[str]] = None,
-    oauth_token: Optional[gr.OAuthToken] = None
-) -> tuple:
+def _get_framerate(video_path: str) -> float:
+    """Instantly gets the framerate of a video using ffprobe."""
+    probe = ffmpeg.probe(video_path)
+    video_stream = next((stream for stream in probe['streams'] if stream['codec_type'] == 'video'), None)
+    if video_stream is None:
+        raise ValueError("Could not find video stream in the file.")
+    return eval(video_stream['avg_frame_rate'])
+
+def _trim_first_frame_fast(video_path: str) -> str:
     """
-    Handles all image generation tasks based on the number of input images.
-    Returns: (output_image_path, video_button_visible, video_output_visible)
+    Removes exactly the first frame of a video without re-encoding.
+    This is the frame-accurate and fast method.
     """
-    if not verify_pro_status(oauth_token):
-        raise gr.Error("Access Denied. This service is for PRO users only.")
+    gr.Info("Preparing video segment...")
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_output_file:
+        output_path = tmp_output_file.name
+    
+    try:
+        framerate = _get_framerate(video_path)
+        if framerate == 0: raise ValueError("Framerate cannot be zero.")
+        start_time = 1 / framerate
+
+        # The key is placing -ss AFTER -i for accuracy, combined with -c copy for speed.
+        (
+            ffmpeg
+            .input(video_path, ss=start_time)
+            .output(output_path, c='copy', avoid_negative_ts='make_zero')
+            .run(overwrite_output=True, quiet=True)
+        )
+        return output_path
+    except Exception as e:
+        raise RuntimeError(f"FFmpeg trim error: {e}")
+
+def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
+    """
+    Combines two videos using the fast concat demuxer. Assumes video2 is already trimmed.
+    """
+    gr.Info("Stitching videos...")
+    with tempfile.NamedTemporaryFile(delete=False, mode='w', suffix=".txt") as tmp_list_file:
+        tmp_list_file.write(f"file '{os.path.abspath(video1_path)}'\n")
+        tmp_list_file.write(f"file '{os.path.abspath(video2_path)}'\n")
+        list_file_path = tmp_list_file.name
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_output_file:
+        output_path = tmp_output_file.name
 
     try:
-        # Dynamically build the 'contents' list for the API
-        contents = []
-        if images:
-            # If there are images, open them and add to contents
-            for image_path in images:
-                print(image_path)
-                contents.append(Image.open(image_path[0]))
-        
-        # Always add the prompt to the contents
+        (
+            ffmpeg
+            .input(list_file_path, format='concat', safe=0)
+            .output(output_path, c='copy')
+            .run(overwrite_output=True, quiet=True)
+        )
+        return output_path
+    except ffmpeg.Error as e:
+        raise RuntimeError(f"FFmpeg combine error: {e.stderr.decode()}")
+    finally:
+        if os.path.exists(list_file_path):
+            os.remove(list_file_path)
+
+def _generate_video_segment(input_image_path: str, output_image_path: str, prompt: str, token: str) -> str:
+    """Generates a single video segment using the external service."""
+    gr.Info("Generating new video segment...")
+    video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=token)
+    result = video_client.predict(
+        start_image_pil=handle_file(input_image_path),
+        end_image_pil=handle_file(output_image_path),
+        prompt=prompt, api_name="/generate_video"
+    )
+    return result[0]["video"]
+
+def unified_image_generator(prompt: str, images: Optional[List[str]], previous_video_path: Optional[str], oauth_token: Optional[gr.OAuthToken]) -> tuple:
+    """
+    Handles image generation and determines the visibility of video creation buttons.
+    """
+    if not verify_pro_status(oauth_token): raise gr.Error("Access Denied.")
+    try:
+        contents = [Image.open(image_path[0]) for image_path in images] if images else []
         contents.append(prompt)
-        
-        response = None
-        for attempt in range(0, 3):
-            try:
-                response = client.models.generate_content(
-                    model=GEMINI_MODEL_NAME,
-                    contents=contents,
-                )
-                break
-            except Exception as e:
-                if attempt == 2:
-                    raise gr.Error(f"The Gemini API returned an error: {e}")
-                time.sleep(1)
-        
+        response = client.models.generate_content(model=GEMINI_MODEL_NAME, contents=contents)
         image_data = _extract_image_data_from_response(response)
+        if not image_data: raise ValueError("No image data in response.")
         
-        if not image_data:
-            raise ValueError("No image data found in the model response.")
-
-        # Save the generated image to a temporary file to return its path
-        pil_image = Image.open(BytesIO(image_data))
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as tmpfile:
-            pil_image.save(tmpfile.name)
-            output_path = tmpfile.name
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as tmp:
+            Image.open(BytesIO(image_data)).save(tmp.name)
+            output_path = tmp.name
         
-        # Determine if video button should be shown (only if exactly 1 input image)
-        show_video_button = images and len(images) == 1
+        can_create_video = bool(images and len(images) == 1)
+        can_extend_video = can_create_video and bool(previous_video_path)
         
-        # Return output image path, video button visibility, and hide video output
-        return output_path, gr.update(visible=show_video_button), gr.update(visible=False)
-
+        return (
+            output_path,
+            gr.update(visible=can_create_video),
+            gr.update(visible=can_extend_video),
+            gr.update(visible=False)
+        )
     except Exception as e:
         raise gr.Error(f"Image generation failed: {e}")
 
-def create_video_transition(
-    input_image_gallery: List[str],
-    prompt_input: str,
-    output_image: str,
-    oauth_token: Optional[gr.OAuthToken] = None
-) -> tuple:
-    """
-    Creates a video transition between the input and output images.
-    Returns: (video_path, video_visible)
-    """
-    if not verify_pro_status(oauth_token):
-        raise gr.Error("Access Denied. This service is for PRO users only.")
-    
-    if not input_image_gallery or not output_image:
-        raise gr.Error("Both input and output images are required for video creation.")
-    
+def create_new_video(input_image_gallery: List[str], prompt_input: str, output_image: str, oauth_token: Optional[gr.OAuthToken]) -> tuple:
+    """Starts a NEW video chain, overwriting any previous video state."""
+    if not verify_pro_status(oauth_token): raise gr.Error("Access Denied.")
+    if not input_image_gallery or not output_image: raise gr.Error("Input/output images required.")
     try:
-        video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=oauth_token.token)
-        
-        input_image_path = input_image_gallery[0][0]
-        
-        result = video_client.predict(
-            start_image_pil=handle_file(input_image_path),
-            end_image_pil=handle_file(output_image),
-            prompt=prompt_input,
-            api_name="/generate_video"
-        )
-        print(result)
-        return result[0]["video"]
-        
+        new_segment_path = _generate_video_segment(input_image_gallery[0][0], output_image, prompt_input, oauth_token.token)
+        return new_segment_path, new_segment_path
     except Exception as e:
         raise gr.Error(f"Video creation failed: {e}")
 
-# --- Gradio App UI ---
+def extend_existing_video(input_image_gallery: List[str], prompt_input: str, output_image: str, previous_video_path: str, oauth_token: Optional[gr.OAuthToken]) -> tuple:
+    """Extends an existing video with a new segment."""
+    if not verify_pro_status(oauth_token): raise gr.Error("Access Denied.")
+    if not previous_video_path: raise gr.Error("No previous video to extend.")
+    if not input_image_gallery or not output_image: raise gr.Error("Input/output images required.")
+    try:
+        new_segment_path = _generate_video_segment(input_image_gallery[0][0], output_image, prompt_input, oauth_token.token)
+        trimmed_segment_path = _trim_first_frame_fast(new_segment_path)
+        final_video_path = _combine_videos_simple(previous_video_path, trimmed_segment_path)
+        return final_video_path, final_video_path
+    except Exception as e:
+        raise gr.Error(f"Video extension failed: {e}")
+
 css = '''
 #sub_title{margin-top: -35px !important}
 .tab-wrapper{margin-bottom: -33px !important}
@@ -158,77 +177,68 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
     <img class="logo-dark" src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros.png' style='margin: 0 auto; max-width: 500px' />
     <img class="logo-light" src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros_light.png' style='margin: 0 auto; max-width: 500px' />
     ''')
-            
     gr.HTML("<h3 style='text-align:center'>Hugging Face PRO users can use Google's Nano Banana (Gemini 2.5 Flash Image Preview) on this Space. <a href='http://huggingface.co/subscribe/pro?source=nana_banana' target='_blank'>Subscribe to PRO</a></h3>", elem_id="sub_title")
-
     pro_message = gr.Markdown(visible=False)
     main_interface = gr.Column(visible=False)
+    previous_video_state = gr.State(None)
 
     with main_interface:
         with gr.Row():
             with gr.Column(scale=1):
-                with gr.Group():
-                    image_input_gallery = gr.Gallery(
-                        label="Upload one or more images here. Leave empty for text-to-image",
-                        file_types=["image"],
-                        height="auto"
-                    )
-                            
-                    prompt_input = gr.Textbox(
-                        label="Prompt",
-                        placeholder="Turns this photo into a masterpiece"
-                    )
-                    generate_button = gr.Button("Generate", variant="primary")
-
+                image_input_gallery = gr.Gallery(label="Upload one or more images here. Leave empty for text-to-image", file_types=["image"], height="auto")
+                prompt_input = gr.Textbox(label="Prompt", placeholder="Turns this photo into a masterpiece")
+                generate_button = gr.Button("Generate", variant="primary")
             with gr.Column(scale=1):
                 output_image = gr.Image(label="Output", interactive=False, elem_id="output", type="filepath")
-                use_image_button = gr.Button("♻️ Use this Image for Next Edit")
-                create_video_button = gr.Button("Create a video between the two images 🎥", variant="primary", visible=False)
+                use_image_button = gr.Button("♻️ Use this Image for Next Edit", variant="primary")
+                with gr.Row():
+                    create_video_button = gr.Button("Create video between the two images 🎥", variant="secondary", visible=False)
+                    extend_video_button = gr.Button("Extend previous video with new scene 🎞️", variant="secondary", visible=False)
                 with gr.Group(visible=False) as video_group:
                     video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
                     gr.Markdown("Generate more with [Wan 2.2 first-last-frame](https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame)", elem_id="wan_ad")
         gr.Markdown("## Thank you for being a PRO! 🤗")
-    
+
     login_button = gr.LoginButton()
-    
-    # --- Event Handlers ---
+
     gr.on(
         triggers=[generate_button.click, prompt_input.submit],
-        fn=lambda: [gr.update(visible=False), gr.update(visible=False)],
-        inputs=[],
-        outputs=[create_video_button, video_group],
-    ).then(
         fn=unified_image_generator,
-        inputs=[prompt_input, image_input_gallery],
-        outputs=[output_image, create_video_button, video_group],
+        inputs=[prompt_input, image_input_gallery, previous_video_state],
+        outputs=[output_image, create_video_button, extend_video_button, video_group]
     )
 
     use_image_button.click(
-        lambda img_path: [img_path] if img_path else None, 
+        fn=lambda img: (
+            [img] if img else None,
+            None,
+            gr.update(visible=False),
+            gr.update(visible=False),
+            gr.update(visible=False)
+        ),
         inputs=[output_image],
-        outputs=[image_input_gallery]
-    )
-    
-    # Video creation handler
-    create_video_button.click(
-        fn=lambda: gr.update(visible=True),
-        inputs=[],
-        outputs=[video_group],
-    ).then(
-        fn=create_video_transition,
-        inputs=[image_input_gallery, prompt_input, output_image],
-        outputs=[video_output],
+        outputs=[image_input_gallery, output_image, create_video_button, extend_video_button, video_group]
     )
 
-    # --- Access Control Logic ---
-    def control_access(
-        profile: Optional[gr.OAuthProfile] = None,
-        oauth_token: Optional[gr.OAuthToken] = None
-    ):
-        if not profile:
-            return gr.update(visible=False), gr.update(visible=False)
-        if verify_pro_status(oauth_token):
-            return gr.update(visible=True), gr.update(visible=False)
+    create_video_button.click(
+        fn=lambda: gr.update(visible=True), outputs=[video_group]
+    ).then(
+        fn=create_new_video,
+        inputs=[image_input_gallery, prompt_input, output_image],
+        outputs=[video_output, previous_video_state],
+    )
+
+    extend_video_button.click(
+        fn=lambda: gr.update(visible=True), outputs=[video_group]
+    ).then(
+        fn=extend_existing_video,
+        inputs=[image_input_gallery, prompt_input, output_image, previous_video_state],
+        outputs=[video_output, previous_video_state],
+    )
+
+    def control_access(profile: Optional[gr.OAuthProfile] = None, oauth_token: Optional[gr.OAuthToken] = None):
+        if not profile: return gr.update(visible=False), gr.update(visible=False)
+        if verify_pro_status(oauth_token): return gr.update(visible=True), gr.update(visible=False)
         else:
             message = (
                 "## ✨ Exclusive Access for PRO Users\n\n"
@@ -237,9 +247,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 "### [**Become a PRO Today!**](http://huggingface.co/subscribe/pro?source=nana_banana)"
             )
             return gr.update(visible=False), gr.update(visible=True, value=message)
-
     demo.load(control_access, inputs=None, outputs=[main_interface, pro_message])
 
 if __name__ == "__main__":
-    demo.queue(max_size=None, default_concurrency_limit=None)
-    demo.launch()
+    demo.queue(max_size=None, default_concurrency_limit=None).launch()
