@@ -50,7 +50,6 @@ def _resize_image(image_path: str, target_size: Tuple[int, int]) -> str:
     with Image.open(image_path) as img:
         if img.size == target_size:
             return image_path
-        gr.Info(f"Resizing image to {target_size[0]}x{target_size[1]} to match previous video.")
         resized_img = img.resize(target_size, Image.Resampling.LANCZOS)
         suffix = os.path.splitext(image_path)[1] or ".png"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_file:
@@ -59,7 +58,6 @@ def _resize_image(image_path: str, target_size: Tuple[int, int]) -> str:
 
 def _trim_first_frame_fast(video_path: str) -> str:
     """Removes exactly the first frame of a video without re-encoding."""
-    gr.Info("Preparing video segment...")
     with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_output_file:
         output_path = tmp_output_file.name
     try:
@@ -78,7 +76,6 @@ def _trim_first_frame_fast(video_path: str) -> str:
 
 def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
     """Combines two videos using the fast concat demuxer."""
-    gr.Info("Stitching videos...")
     with tempfile.NamedTemporaryFile(delete=False, mode='w', suffix=".txt") as tmp_list_file:
         tmp_list_file.write(f"file '{os.path.abspath(video1_path)}'\n")
         tmp_list_file.write(f"file '{os.path.abspath(video2_path)}'\n")
@@ -101,7 +98,6 @@ def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
 
 def _generate_video_segment(input_image_path: str, output_image_path: str, prompt: str, token: str) -> str:
     """Generates a single video segment using the external service."""
-    gr.Info("Generating new video segment...")
     video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=token)
     result = video_client.predict(
         start_image_pil=handle_file(input_image_path),
@@ -195,7 +191,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 use_image_button = gr.Button("♻️ Use this Image for Next Edit", variant="primary")
                 with gr.Row():
                     create_video_button = gr.Button("Create a video between the two images 🎥", variant="secondary", visible=False)
-                    extend_video_button = gr.Button("Extend video with new scene 🎞️", variant="secondary", visible=False)
+                    extend_video_button = gr.Button("Extend existing video with new scene 🎞️", variant="secondary", visible=False)
                 with gr.Group(visible=False) as video_group:
                     video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
                     gr.Markdown("Generate more with [Wan 2.2 first-last-frame](https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame)", elem_id="wan_ad")
