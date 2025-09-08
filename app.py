@@ -243,4 +243,4 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
     demo.load(control_access, inputs=None, outputs=[main_interface, pro_message])
 
 if __name__ == "__main__":
-    demo.queue(max_size=None, default_concurrency_limit=None).launch()
+    demo.queue(max_size=None, default_concurrency_limit=None).launch(show_error=True)
