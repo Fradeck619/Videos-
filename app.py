@@ -2,7 +2,7 @@ import gradio as gr
 from gradio_client import Client, handle_file
 from google import genai
 import os
-from typing import Optional, List, Tuple
+from typing import Optional, List, Tuple, Union
 from huggingface_hub import whoami
 from PIL import Image
 from io import BytesIO
