@@ -321,7 +321,8 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         triggers=[generate_button.click, prompt_input.submit],
         fn=unified_image_generator,
         inputs=[prompt_input, image_input_gallery, previous_video_state, last_frame_of_video_state, manual_token],
-        outputs=[output_image, create_video_button, extend_video_button, video_group]
+        outputs=[output_image, create_video_button, extend_video_button, video_group],
+        api_name=False
     )
     use_image_button.click(
         fn=lambda img: (
@@ -329,21 +330,26 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
             gr.update(visible=False), gr.update(visible=False)
         ),
         inputs=[output_image],
-        outputs=[image_input_gallery, output_image, create_video_button, extend_video_button, video_group]
+        outputs=[image_input_gallery, output_image, create_video_button, extend_video_button, video_group],
+        api_name=False
     )
     create_video_button.click(
-        fn=lambda: gr.update(visible=True), outputs=[video_group]
+        fn=lambda: gr.update(visible=True), outputs=[video_group],
+        api_name=False
     ).then(
         fn=create_new_video,
         inputs=[image_input_gallery, prompt_input, output_image],
         outputs=[video_output, previous_video_state, last_frame_of_video_state],
+        api_name=False
     )
     extend_video_button.click(
-        fn=lambda: gr.update(visible=True), outputs=[video_group]
+        fn=lambda: gr.update(visible=True), outputs=[video_group],
+        api_name=False
     ).then(
         fn=extend_existing_video,
         inputs=[image_input_gallery, prompt_input, output_image, previous_video_state],
         outputs=[video_output, previous_video_state, last_frame_of_video_state],
+        api_name=False
     )
 
     def control_access(profile: Optional[gr.OAuthProfile] = None, oauth_token: Optional[gr.OAuthToken] = None):
@@ -361,4 +367,4 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
     demo.load(control_access, inputs=None, outputs=[main_interface, pro_message])
 
 if __name__ == "__main__":
-    demo.queue(max_size=None, default_concurrency_limit=None).launch(show_error=True)
+    demo.queue(max_size=None, default_concurrency_limit=None).launch(show_error=True, api_open=False)
