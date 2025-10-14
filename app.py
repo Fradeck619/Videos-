@@ -17,6 +17,8 @@ DATA_DIR = Path("/data")
 DATA_DIR.mkdir(exist_ok=True)
 USAGE_DB_PATH = DATA_DIR / "usage_limits.json"
 
+DAILY_LIMIT = 50
+
 def load_usage_db() -> dict:
     """Load the usage database from disk."""
     if USAGE_DB_PATH.exists():
@@ -56,7 +58,7 @@ def check_and_update_usage(username: str) -> bool:
         user_data["count"] = 0
     
     # Check if limit reached
-    if user_data["count"] >= 80:
+    if user_data["count"] >= DAILY_LIMIT:
         return False
     
     # Increment count
@@ -72,15 +74,15 @@ def get_remaining_generations(username: str) -> int:
     today = str(date.today())
     
     if username not in db:
-        return 80
+        return DAILY_LIMIT
     
     user_data = db[username]
     
     # Reset if it's a new day
     if user_data["date"] != today:
-        return 80
+        return DAILY_LIMIT
     
-    return max(0, 80 - user_data["count"])
+    return max(0, DAILY_LIMIT - user_data["count"])
 
 # --- Google Gemini API Configuration ---
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
