@@ -223,7 +223,7 @@ def unified_image_generator(prompt: str, images: Optional[List[str]], previous_v
         raise gr.Error("Could not identify user.")
     
     if not check_and_update_usage(username):
-        raise gr.Error("This demo is made for interactive generations, not automated workflows. You have generated 80 images today, come back tomorrow for more.")
+        raise gr.Error(f"This demo is made for interactive generations, not automated workflows. You have generated {DAILY_LIMIT} images today, come back tomorrow for more.")
     
     try:
         contents = [Image.open(image_path[0]) for image_path in images] if images else []
