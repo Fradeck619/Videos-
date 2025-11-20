@@ -468,7 +468,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                     )
                     
                     resolution_dropdown = gr.Dropdown(
-                        label="Resolution (Nano Banana PRO only)",
+                        label="Resolution",
                         choices=["1K", "2K", "4K"],
                         value="1K",
                         interactive=True,
