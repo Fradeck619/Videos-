@@ -21,7 +21,7 @@ DB_PATH = DATA_DIR / "usage_limits.db"
 
 DAILY_LIMIT_STANDARD = 75
 DAILY_LIMIT_PRO = 50
-EXEMPTED_USERS = []
+EXEMPTED_USERS = ["multimodalart"]
 db_lock = Lock()
 
 def init_db():
