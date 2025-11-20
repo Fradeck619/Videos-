@@ -494,8 +494,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 model_radio = gr.Radio(
                     choices=["Nano Banana", "Nano Banana PRO"],
                     value="Nano Banana PRO",
-                    label="Model Selection",
-                    info="PRO: Higher quality, slower generation (50 credits/day) | Standard: Faster generation (75/day)"
+                    label="Model",
                 )
                 
                 with gr.Row():
@@ -507,14 +506,12 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                     )
                     
                     resolution_dropdown = gr.Dropdown(
-                        label="Resolution (PRO only)",
+                        label="Resolution",
                         choices=["1K", "2K", "4K"],
                         value="1K",
                         interactive=True,
                         visible=True
                     )
-                    
-                gr.Markdown("💡 **Credit costs:** 1K = 1 credit, 2K = 2 credits, 4K = 4 credits")
                 
                 generate_button = gr.Button("Generate", variant="primary")
             with gr.Column(scale=1):
