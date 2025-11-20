@@ -472,7 +472,6 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                         choices=["1K", "2K", "4K"],
                         value="1K",
                         interactive=True,
-                        visible=False
                     )
                     
                     
