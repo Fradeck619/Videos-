@@ -410,7 +410,7 @@ def unified_image_generator(prompt: str, images: Optional[List[str]], previous_v
                         aspect_ratio=aspect_ratio,
                     ),
                 )
-        
+        print(f"Generating image for user {username} with prompt {prompt}")
         response = client.models.generate_content(
             model=model_name, 
             contents=contents,
@@ -428,7 +428,8 @@ def unified_image_generator(prompt: str, images: Optional[List[str]], previous_v
             # The crucial check for continuity
             if images[0][0] == last_frame_path:
                 can_extend_video = True
-        
+                
+        print(f"Image generated at {output_path}")
         return (output_path, gr.update(visible=can_create_video), gr.update(visible=can_extend_video), gr.update(visible=False))
     except Exception as e:
         raise gr.Error(f"Image generation failed: {e}. Rephrase your prompt to make image generation explicit and try again")
