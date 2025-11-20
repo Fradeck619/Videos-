@@ -456,7 +456,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                 # Model selection radio
                 model_radio = gr.Radio(
                     choices=["Nano Banana", "Nano Banana PRO"],
-                    value="Nano Banana",
+                    value="Nano Banana PRO",
                 )
                 
                 with gr.Row():
