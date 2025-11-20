@@ -1,10 +1,10 @@
 ---
-title: Nano Banana
+title: Nano Banana PRO
 emoji: 🍌
 colorFrom: purple
 colorTo: pink
 sdk: gradio
-sdk_version: 5.44.0
+sdk_version: 5.49.1
 app_file: app.py
 pinned: false
 license: mit
