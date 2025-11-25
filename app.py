@@ -459,7 +459,7 @@ def extend_existing_video(input_image_gallery: List[str], prompt_input: str, out
         raise gr.Error(f"Video extension failed: {e}")
 
 css = '''
-#sub_title{margin-top: -35px !important}
+#sub_title{margin-top: -15px !important}
 .tab-wrapper{margin-bottom: -33px !important}
 .tabitem{padding: 0px !important}
 .fillable{max-width: 980px !important}
