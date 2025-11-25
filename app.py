@@ -328,7 +328,7 @@ def _combine_videos_simple(video1_path: str, video2_path: str) -> str:
 
 def _generate_video_segment(input_image_path: str, output_image_path: str, prompt: str, token: str) -> str:
     """Generates a single video segment using the external service."""
-    video_client = Client("multimodalart/wan-2-2-first-last-frame", hf_token=token)
+    video_client = Client("multimodalart/wan-2-2-first-last-frame", token=token)
     result = video_client.predict(
         start_image_pil=handle_file(input_image_path),
         end_image_pil=handle_file(output_image_path),
@@ -473,7 +473,7 @@ css = '''
 #wan_ad p{text-align: center;padding: .5em}
 '''
 
-with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
+with gr.Blocks() as demo:
     gr.HTML('''
     <img class="logo-dark" src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros.png' style='margin: 0 auto; max-width: 650px' />
     <img class="logo-light" src='https://huggingface.co/spaces/multimodalart/nano-banana/resolve/main/nano_banana_pros_light.png' style='margin: 0 auto; max-width: 650px' />
@@ -522,7 +522,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
                     create_video_button = gr.Button("Create video between the two images 🎥", variant="secondary", visible=False)
                     extend_video_button = gr.Button("Extend existing video with new scene 🎞️", variant="secondary", visible=False)
                 with gr.Group(visible=False) as video_group:
-                    video_output = gr.Video(label="Generated Video", show_download_button=True, autoplay=True)
+                    video_output = gr.Video(label="Generated Video", buttons=["download"], autoplay=True)
                     gr.Markdown("Generate more with [Wan 2.2 first-last-frame](https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame)", elem_id="wan_ad")
         manual_token = gr.Textbox("Manual Token (to use with the API)", visible=False)
         gr.Markdown("<h2 style='text-align: center'>Thank you for being a PRO! 🤗</h2>")
@@ -544,7 +544,7 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         fn=unified_image_generator,
         inputs=[prompt_input, image_input_gallery, previous_video_state, last_frame_of_video_state, aspect_ratio_dropdown, model_radio, resolution_dropdown, manual_token],
         outputs=[output_image, create_video_button, extend_video_button, video_group],
-        api_name=False
+        api_visibility="private"
     )
     use_image_button.click(
         fn=lambda img: (
@@ -553,25 +553,25 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
         ),
         inputs=[output_image],
         outputs=[image_input_gallery, output_image, create_video_button, extend_video_button, video_group],
-        api_name=False
+        api_visibility="private"
     )
     create_video_button.click(
         fn=lambda: gr.update(visible=True), outputs=[video_group],
-        api_name=False
+        api_visibility="private"
     ).then(
         fn=create_new_video,
         inputs=[image_input_gallery, prompt_input, output_image],
         outputs=[video_output, previous_video_state, last_frame_of_video_state],
-        api_name=False
+        api_visibility="private"
     )
     extend_video_button.click(
         fn=lambda: gr.update(visible=True), outputs=[video_group],
-        api_name=False
+        api_visibility="private"
     ).then(
         fn=extend_existing_video,
         inputs=[image_input_gallery, prompt_input, output_image, previous_video_state],
         outputs=[video_output, previous_video_state, last_frame_of_video_state],
-        api_name=False
+        api_visibility="private"
     )
 
     def control_access(profile: Optional[gr.OAuthProfile] = None, oauth_token: Optional[gr.OAuthToken] = None):
@@ -589,4 +589,8 @@ with gr.Blocks(theme=gr.themes.Citrus(), css=css) as demo:
     demo.load(control_access, inputs=None, outputs=[main_interface, pro_message])
 
 if __name__ == "__main__":
-    demo.queue(max_size=None, default_concurrency_limit=None).launch(show_error=True)
+    demo.queue(max_size=None, default_concurrency_limit=None).launch(
+        show_error=True,
+        theme=gr.themes.Citrus(),
+        css=css
+    )
